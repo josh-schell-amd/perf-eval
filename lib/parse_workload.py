@@ -539,11 +539,15 @@ def bfcl_tsv(bfcl: dict) -> str:
 
 
 # run_eval.sh jobs (Kimi-Vendor-Verifier); `<job>:<effort>` for the effort jobs.
-# `all` is excluded: it stops at the first failing job.
+# `all` is excluded: it stops at the first failing job. `deepswe` is KVV's
+# agent benchmark, which runs on Pier rather than run_eval.sh.
 KVV_JOB = re.compile(
     r"beam_(generate|judge)|(ocrbench|MMMU_pro|AIME)_(non_)?thinking|toolcall_thinking"
-    r"|(ocrbench|MMMU_pro|toolcall)_thinking_effort:(none|low|high|max)"
+    r"|(ocrbench|MMMU_pro|toolcall)_thinking_effort:(none|low|high|max)|deepswe"
 )
+# DeepSWE's agent reaches the server through Pier's proxy, which allows CONNECT
+# only to port 443.
+DEEPSWE_SERVER_PORT = 443
 # The judge model name run_eval.sh's beam_judge asks for.
 KVV_JUDGE_NAME = "kimi-k2.6"
 KVV_FIELDS = {"ref", "steps", "judge"}
@@ -706,6 +710,7 @@ def main(path: str) -> None:
     emit("KVV_JUDGE_NAME", KVV_JUDGE_NAME if judge else "")
     emit("KVV_JUDGE_SERVE_ARGS", judge_serve_args)
     emit("KVV_JUDGE_ENV", env_lines(server_env(profile, judge.get("env"))) if judge else "")
+    emit("SERVER_PORT", DEEPSWE_SERVER_PORT if "deepswe" in kvv_jobs else "")
     emit("BENCH_DEVICE", metadata.get("device") or gpu.lower())
     emit("BENCH_TP", tp)
     emit(

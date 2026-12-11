@@ -4,6 +4,8 @@
 # high effort and the verify_* API conformance suites, left out by choice.
 # Weekly, not nightly. Each kvv step is its own CI step, so that each fits a CI
 # pod's 6-hour deadline.
+# DeepSWE runs on Pier: it needs a Docker daemon with compose v2 that sees
+# results/ at the same path, and its step serves on port 443.
 # Recipe default (pulled 2026-12-06) with its Strict tool calls option:
 # https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=mi355x
 name: kimi_k3_1_pro_kvv-mi355x
@@ -42,6 +44,7 @@ kvv:
     ocrbench: [ocrbench_thinking_effort:max]
     mmmu_pro: [MMMU_pro_thinking_effort:max]
     toolcall: [toolcall_thinking_effort:max]
+    deepswe: [deepswe]
     beam_generate: [beam_generate]
     beam_judge: [beam_judge]
   # Served as kimi-k2.6, the name run_eval.sh's beam_judge asks for. BEAM reads
